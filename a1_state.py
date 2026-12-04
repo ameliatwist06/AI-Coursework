@@ -1,6 +1,14 @@
+#Hinger Project, task 1
+# group: B11
+# student IDs: 
+
+
+# A 5x5 board with empty(0) or active cells (1)
+
 class State:
-    # A 5x5 board with empty or active cells.
     size = 5
+
+# checking the board has correct values
 
     def __init__(self, grid):
         if len(grid) != self.size or any(len(row) != self.size for row in grid):
@@ -9,14 +17,18 @@ class State:
             raise ValueError("Each cell must contain 0 or 1.")
         self.grid = [row.copy() for row in grid]
 
+#displaying the board 
+
     def __str__(self):
         out = ""
         for row in self.grid:
             out += " ".join(str(cell) for cell in row) + "\n"
         return out.rstrip("\n")
 
+#making a move 
+
     def move(self, letter):
-       # ends play on Z
+        # checks if move is valid
         if not isinstance(letter, str) or len(letter) != 1:
             return False
         if letter == "Z":
@@ -36,7 +48,7 @@ class State:
                     yield row, col
 
     def clone(self):
-        # Create a separate copy of the current state
+        # Creates a copy of the current state
         return State(self.grid)
 
     def successors(self):
@@ -47,6 +59,7 @@ class State:
             child.move(letter)
             yield child
 
+#counting regions
     def _active_neighbours(self, row, col):
         for r in range(max(0, row - 1), min(self.size, row + 2)):
             for c in range(max(0, col - 1), min(self.size, col + 2)):
@@ -71,7 +84,7 @@ class State:
                         stack.append(neighbour)
         return regions
 
-    # Count counters removal increases the number of regions
+ # Count counters removal increases the number of regions
     def numHingers(self):
         before = self.numRegions()
         hingers = 0
@@ -80,7 +93,7 @@ class State:
                 hingers += 1
         return hingers
 
-
+#testing 
 def tester():
     grid = [
         [1, 1, 0, 0, 1],
