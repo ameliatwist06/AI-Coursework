@@ -9,7 +9,7 @@ from random import Random
 
 
 class Agent:
-    def __init__(self, name="GROUP_NUMBER"):
+    def __init__(self, name="B11"):
         self.name = name
         # 3 ways to chose a move 
         self.modes = ["minimax", "alphabeta", "mcts"]
