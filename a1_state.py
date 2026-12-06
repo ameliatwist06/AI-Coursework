@@ -1,6 +1,13 @@
-#Hinger Project, task 1
-# group: B11
-# student IDs: 
+"""
+Hinger Project
+Coursework 001 for: CMP-6058A Artificial Intelligence
+
+Includes a State class for Task 1
+
+@author: Group B11  (100391384, 100393258, 100500790)
+@date:   21/10/2026
+
+""" 
 
 
 # A 5x5 board with empty(0) or active cells (1)
