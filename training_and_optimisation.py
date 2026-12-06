@@ -30,7 +30,7 @@ from collections import Counter
 
 import numpy as np
 import matplotlib
-matplotlib.use("Agg")                      # save figures to files, no pop-up windows
+matplotlib.use("Agg")                      # save figures to files no pop-up windows
 import matplotlib.pyplot as plt
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedKFold
@@ -40,9 +40,7 @@ from data_loader import load_data
 from evaluation import evaluate, confusion, SELECTION_METRIC
 from knn import KNN
 
-# ----------------------------------------------------------------------
-# Settings
-# ----------------------------------------------------------------------
+
 SEED = 42
 N_FOLDS = 5
 METRICS = ["accuracy", "recall_macro", "f1_macro", "roc_auc_macro"]
@@ -96,9 +94,7 @@ CLASSIFIERS = {
 }
 
 
-# ----------------------------------------------------------------------
-# Scoring and cross-validation (works for ANY model with fit / predict_proba)
-# ----------------------------------------------------------------------
+
 def score_model(model, X, y, classes):
     """Predict with a fitted model and return the metrics dict.
 
@@ -117,8 +113,8 @@ def cross_validate(build, params, X, y, classes):
     skf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
     per_fold = []
     for train_i, val_i in skf.split(X, y):
-        X_tr = [X[i] for i in train_i]
-        y_tr = [y[i] for i in train_i]
+        X_tr = [X[i] for i in train_i]#gets corresponding index value from X and puts it in X_tr
+        y_tr = [y[i] for i in train_i]#gets the corresponding labels instead
         X_va = [X[i] for i in val_i]
         y_va = [y[i] for i in val_i]
         model = build(**params).fit(X_tr, y_tr)
@@ -126,12 +122,13 @@ def cross_validate(build, params, X, y, classes):
 
     summary = {}
     for m in METRICS:
-        values = [fold[m] for fold in per_fold]
-        summary[m + "_mean"] = float(np.mean(values))
-        summary[m + "_std"] = float(np.std(values))
+        values = [fold[m] for fold in per_fold]#get the measured value of the specified metric
+        summary[m + "_mean"] = float(np.mean(values))#get the mean of the values 
+        summary[m + "_std"] = float(np.std(values))#get standard deviation of the values
     return summary
 
 
+#generator to create hyperparameters 
 def expand_grid(grid):
     """{'a': [1, 2], 'b': [x, y]} -> every combination as a dict."""
     names = list(grid)
@@ -156,12 +153,11 @@ def run_grid(cfg, X, y, classes):
 def best_row(rows):
     """Row with the highest mean of the selection metric."""
     key = SELECTION_METRIC + "_mean"
-    return max(rows, key=lambda r: r["summary"][key])
+    return max(rows, key=lambda r: r["summary"][key])#finds highest average macro f1
 
 
-# ----------------------------------------------------------------------
-# Saving tables and models
-# ----------------------------------------------------------------------
+
+#saves grid search results to csv file
 def save_grid_csv(rows, path):
     param_names = list(rows[0]["params"])
     metric_cols = [m + s for m in METRICS for s in ("_mean", "_std")]
@@ -180,9 +176,6 @@ def save_model(model, name):
     return path
 
 
-# ----------------------------------------------------------------------
-# Plots
-# ----------------------------------------------------------------------
 def plot_class_distribution(y_train, y_test, classes, path):
     train_counts, test_counts = Counter(y_train), Counter(y_test)
     pos = np.arange(len(classes))
@@ -201,11 +194,6 @@ def plot_class_distribution(y_train, y_test, classes, path):
 
 
 def plot_param_effect(rows, x_param, group_params, label, path):
-    """Mean CV score against one hyperparameter.
-
-    One line per combination of group_params. For each point, any other
-    hyperparameters are set to whichever value scored best.
-    """
     key = SELECTION_METRIC + "_mean"
     x_values = []
     for r in rows:
@@ -290,42 +278,38 @@ def plot_final_comparison(results, path):
     plt.savefig(path, dpi=150)
     plt.close()
 
-
-# ----------------------------------------------------------------------
-# One full run for one classifier
-# ----------------------------------------------------------------------
 def run_classifier(name, X_train, X_test, y_train, y_test, classes):
     cfg = CLASSIFIERS[name]
     label = cfg["label"]
     print(f"\n=== {label} ===")
 
-    # (c) baseline: default hyperparameters, 5-fold CV on the training set
+    # run classifier with default perams
     default_cv = cross_validate(cfg["build"], cfg["defaults"], X_train, y_train, classes)
     print(f"Default {cfg['defaults']}: CV {SELECTION_METRIC} = "
           f"{default_cv[SELECTION_METRIC + '_mean']:.3f}")
 
-    # (b) grid search with 5-fold CV on the training set
+    # grid search with 5-fold CV on the training set
     rows = run_grid(cfg, X_train, y_train, classes)
     save_grid_csv(rows, os.path.join(METRICS_DIR, f"cv_grid_{name}.csv"))
     best = best_row(rows)
-    best_params, best_cv = best["params"], best["summary"]
+    best_params,   = best["params"], best["summary"]
     print(f"Best {best_params}: CV {SELECTION_METRIC} = "
           f"{best_cv[SELECTION_METRIC + '_mean']:.3f}")
 
-    # (d) retrain on the whole training set with the best configuration
+    # retrain on the whole training set with the best configuration
     final = cfg["build"](**best_params).fit(X_train, y_train)
     train_scores = score_model(final, X_train, y_train, classes)
 
-    # (e) save the trained model
+    # save the trained model
     model_path = save_model(final, name)
     print("Saved model to", model_path)
 
-    # (f) evaluate on the test set
+    # evaluate on the test set
     test_scores = score_model(final, X_test, y_test, classes)
     print("Train:", {m: round(v, 3) for m, v in train_scores.items()})
     print("Test: ", {m: round(v, 3) for m, v in test_scores.items()})
 
-    # (g) plots
+    # plots
     for x_param, group_params in cfg["plots"]:
         plot_param_effect(rows, x_param, group_params, label,
                           os.path.join(PLOTS_DIR, f"{name}_{x_param}.png"))
