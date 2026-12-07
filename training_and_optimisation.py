@@ -50,11 +50,6 @@ METRICS_DIR = os.path.join(BASE_DIR, "results", "metrics")
 PLOTS_DIR = os.path.join(BASE_DIR, "results", "plots")
 MODELS_DIR = os.path.join(BASE_DIR, "results", "models")
 
-# Everything that differs between classifiers lives in this one dictionary.
-#   build    : creates an UNTRAINED model from keyword hyperparameters
-#   defaults : the library's default values (the baseline)
-#   grid     : the values to try for each hyperparameter
-#   plots    : (x_param, (group_params...)) pairs, one figure each
 CLASSIFIERS = {
     "knn": {
         "label": "k-NN",
@@ -96,11 +91,6 @@ CLASSIFIERS = {
 
 
 def score_model(model, X, y, classes):
-    """Predict with a fitted model and return the metrics dict.
-
-    Labels are taken from the probabilities (most probable class), so every
-    classifier is scored in exactly the same way.
-    """
     if list(model.classes_) != list(classes):
         raise ValueError("Model classes do not match the expected class list")
     probs = model.predict_proba(X)
@@ -109,7 +99,6 @@ def score_model(model, X, y, classes):
 
 
 def cross_validate(build, params, X, y, classes):
-    """Stratified 5-fold CV on (X, y). Returns mean and std of every metric."""
     skf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
     per_fold = []
     for train_i, val_i in skf.split(X, y):
@@ -130,14 +119,12 @@ def cross_validate(build, params, X, y, classes):
 
 #generator to create hyperparameters 
 def expand_grid(grid):
-    """{'a': [1, 2], 'b': [x, y]} -> every combination as a dict."""
     names = list(grid)
     for values in itertools.product(*grid.values()):
         yield dict(zip(names, values))
 
 
 def run_grid(cfg, X, y, classes):
-    """Cross-validate every configuration in the grid."""
     combos = list(expand_grid(cfg["grid"]))
     rows = []
     start = time.time()
@@ -151,7 +138,6 @@ def run_grid(cfg, X, y, classes):
 
 
 def best_row(rows):
-    """Row with the highest mean of the selection metric."""
     key = SELECTION_METRIC + "_mean"
     return max(rows, key=lambda r: r["summary"][key])#finds highest average macro f1
 
