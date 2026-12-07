@@ -1,7 +1,13 @@
-#Hinger Project, task 2
-# group: B11
-# student IDs: 
-    
+"""
+Hinger Project
+Coursework 001 for: CMP-6058A Artificial Intelligence
+
+Includes an Agent class for Task 2 
+
+@author: Group B11  (100391384, 100393258, 100500790)
+@date:   9/11/2026
+
+""" 
     
 from a1_state import State
 from math import log, sqrt
