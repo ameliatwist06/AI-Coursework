@@ -1,25 +1,15 @@
-##############################################################
-#       Hinger Project Part 7                                #
-#       Group Number: B11                                    #
-#       Student ID's: 100500790, 100391384, 100393258        #
-##############################################################
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
-Training and optimisation of three supervised classifiers:
-k-NN (from scratch), Decision Tree and Random Forest.
+Hinger Project
+Coursework 001 for: CMP-6058A Artificial Intelligence
 
-For each classifier this script:
-  1. runs 5-fold CV on the training set with the DEFAULT hyperparameters (baseline)
-  2. runs 5-fold CV over a hyperparameter grid and picks the best configuration
-  3. retrains on the whole training set with the best configuration
-  4. saves the trained model
-  5. evaluates on the training set and (once) on the test set
-  6. saves tables and plots to the results folder
+Includes all training methods and plots for task 7
 
-Usage:
-    python training_and_optimisation.py            (all classifiers)
-    python training_and_optimisation.py knn        (just one, or several names)
+@author: Group B11  (100391384, 100393258, 100500790)
+@date:   21/10/2026
+
 """
-
 import csv
 import itertools
 import os
@@ -99,6 +89,7 @@ def score_model(model, X, y, classes):
 
 
 def cross_validate(build, params, X, y, classes):
+    """Stratified 5-fold CV on (X, y). Returns mean and std of every metric."""
     skf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
     per_fold = []
     for train_i, val_i in skf.split(X, y):
@@ -269,7 +260,7 @@ def run_classifier(name, X_train, X_test, y_train, y_test, classes):
     label = cfg["label"]
     print(f"\n=== {label} ===")
 
-    # run classifier with default perams
+    # run classifier with default params
     default_cv = cross_validate(cfg["build"], cfg["defaults"], X_train, y_train, classes)
     print(f"Default {cfg['defaults']}: CV {SELECTION_METRIC} = "
           f"{default_cv[SELECTION_METRIC + '_mean']:.3f}")
@@ -278,7 +269,7 @@ def run_classifier(name, X_train, X_test, y_train, y_test, classes):
     rows = run_grid(cfg, X_train, y_train, classes)
     save_grid_csv(rows, os.path.join(METRICS_DIR, f"cv_grid_{name}.csv"))
     best = best_row(rows)
-    best_params,   = best["params"], best["summary"]
+    best_params, best_cv  = best["params"], best["summary"]
     print(f"Best {best_params}: CV {SELECTION_METRIC} = "
           f"{best_cv[SELECTION_METRIC + '_mean']:.3f}")
 
