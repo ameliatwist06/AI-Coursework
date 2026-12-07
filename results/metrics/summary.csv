@@ -1,0 +1,4 @@
+classifier,best_params,default_cv_accuracy,default_cv_recall_macro,default_cv_f1_macro,default_cv_roc_auc_macro,best_cv_accuracy,best_cv_recall_macro,best_cv_f1_macro,best_cv_roc_auc_macro,train_accuracy,train_recall_macro,train_f1_macro,train_roc_auc_macro,test_accuracy,test_recall_macro,test_f1_macro,test_roc_auc_macro
+k-NN,"{'k': 1, 'metric': 'euclidean', 'weights': 'uniform'}",0.8509,0.8469,0.8393,0.9791,0.8861,0.8826,0.8813,0.939,1.0,1.0,1.0,1.0,0.8859,0.8846,0.8826,0.94
+Decision Tree,"{'criterion': 'entropy', 'max_depth': 12, 'min_samples_leaf': 1}",0.7823,0.7763,0.7697,0.8838,0.7957,0.7937,0.7882,0.8928,1.0,1.0,1.0,1.0,0.7718,0.7769,0.7683,0.8839
+Random Forest,"{'n_estimators': 100, 'max_depth': 20, 'max_features': 'log2'}",0.8878,0.8838,0.8818,0.995,0.8962,0.8927,0.8914,0.9954,1.0,1.0,1.0,1.0,0.8658,0.8654,0.8639,0.9973
