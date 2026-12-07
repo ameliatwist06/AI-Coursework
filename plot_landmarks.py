@@ -9,7 +9,7 @@ Write the filename, letter and 63 coordinates to the raw CSV. Record
 a missed detection as 63 zeros so the photo can be traced during cleaning.
 
 @author: B11 (100391384, 100393258, 100500790)
-@date: 04/12/2026
+@date: 23/11/2026
 """
 
 from pathlib import Path

@@ -9,7 +9,7 @@ detections, unusual palm sizes and framing. Plot a worked example of
 wrist centring, palm scaling and the four fingertip distances.
 
 @author: B11 (100391384, 100393258, 100500790)
-@date: 05/12/2026 
+@date: 29/11/2026 
 """
 #read run options and CSV rows, and use Path to locate each photo
 import argparse

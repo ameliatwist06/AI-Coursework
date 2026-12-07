@@ -9,7 +9,7 @@ on the wrist, scale by palm length and add four thumb-to-fingertip
 distances. Save the prepared dataset, review flags and summary plots.
 
 @author: B11 (100391384, 100393258, 100500790)
-@date: 05/12/2026 
+@date: 27/11/2026 
 """
 
 import argparse
